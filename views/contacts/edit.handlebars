@@ -1,7 +1,19 @@
 <form method="POST" action="/contacts/{{contact.id}}/edit">
-  <p><label>Nombre: <input name="name" value="{{contact.name}}" required></label></p>
-  <p><label>Teléfono: <input name="phone" value="{{contact.phone}}"></label></p>
-  <p><label>Email: <input name="email" type="email" value="{{contact.email}}"></label></p>
+  <p>
+    <label>Tipo:
+      <select name="contact_type" required>
+        <option value="persona" {{#if (eq contact.contact_type "persona")}}selected{{/if}}>Persona</option>
+        <option value="empresa" {{#if (eq contact.contact_type "empresa")}}selected{{/if}}>Empresa</option>
+      </select>
+    </label>
+  </p>
+  <p><label>Identificación: <input name="identification" value="{{contact.identification}}"></label></p>
+  <p><label>Razón social: <input name="business_name" value="{{contact.business_name}}" maxlength="160"></label></p>
+  <p><label>Nombres: <input name="first_names" value="{{contact.first_names}}" maxlength="80"></label></p>
+  <p><label>Apellidos: <input name="last_names" value="{{contact.last_names}}" maxlength="80"></label></p>
+  <p><label>Nombre visible: <input name="name" value="{{contact.name}}" maxlength="160" required></label></p>
+  <p><label>Teléfono: <input name="phone" value="{{contact.phone}}" maxlength="40"></label></p>
+  <p><label>Email: <input name="email" type="email" value="{{contact.email}}" maxlength="160"></label></p>
   <p><button type="submit">Guardar</button></p>
 </form>
 

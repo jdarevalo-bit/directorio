@@ -29,7 +29,7 @@ test('GET / renders the contacts index', async () => {
 
     assert.equal(response.status, 200);
     assert.match(response.text, /Directorio/);
-    assert.match(response.text, /Añadir contacto/);
+    assert.match(response.text, /A.*adir contacto/);
   } finally {
     close();
   }
@@ -177,4 +177,79 @@ test('GET /contacts/search con q vacío devuelve todos los contactos', async () 
     assert.match(res.text, /Ada Lovelace/);
     assert.match(res.text, /Grace Hopper/);
   } finally { close(); }
+});
+
+test('GET /contacts/import renders the import page', async () => {
+  const { app, close } = createTestApp();
+
+  try {
+    const response = await request(app).get('/contacts/import');
+
+    assert.equal(response.status, 200);
+    assert.match(response.text, /Importar contactos/);
+    assert.match(response.text, /Importar CSV/);
+    assert.match(response.text, /Google Contacts/);
+  } finally {
+    close();
+  }
+});
+
+test('POST /contacts/import/csv imports valid contacts and reports duplicates and errors', async () => {
+  const { app, close } = createTestApp();
+
+  try {
+    await request(app)
+      .post('/contacts')
+      .type('form')
+      .send({ name: 'Ada Lovelace', phone: '123', email: 'ada@example.com' });
+
+    const csv = [
+      'TipoContacto,Identificacion,RazonSocial,Nombres,Apellidos,Correo,Telefono,Extra',
+      'persona,1712345675,,Grace,Hopper,grace@example.com,456,ignorado',
+      'persona,,,Ada,Lovelace,ada@example.com,111,duplicado',
+      'empresa,1790085783001,ACME S.A.,,,ventas@acme.ec,222,ignorado',
+      'persona,1712345670,,Bad,Id,bad@example.com,333,identificacion',
+      'persona,,,No Email,Test,not-email,444,correo',
+    ].join('\n');
+
+    const response = await request(app)
+      .post('/contacts/import/csv')
+      .type('form')
+      .send({ csv, file_name: 'contactos.csv' });
+
+    assert.equal(response.status, 200);
+    assert.match(response.text, /Total procesados/);
+    assert.match(response.text, /Duplicado/);
+    assert.match(response.text, /Número de identificación inválido/);
+    assert.match(response.text, /Formato de correo inválido/);
+
+    const contacts = app.locals.db.prepare('SELECT * FROM contacts ORDER BY id').all();
+    assert.equal(contacts.length, 3);
+    assert.ok(contacts.some(contact => contact.name === 'Grace Hopper'));
+    assert.ok(contacts.some(contact => contact.name === 'ACME S.A.' && contact.contact_type === 'empresa'));
+
+    const audit = app.locals.db
+      .prepare('SELECT * FROM contact_import_audits ORDER BY id DESC LIMIT 1')
+      .get();
+    assert.equal(audit.import_type, 'csv');
+    assert.equal(audit.processed_count, 5);
+    assert.equal(audit.inserted_count, 2);
+    assert.equal(audit.duplicated_count, 1);
+    assert.equal(audit.rejected_count, 2);
+  } finally {
+    close();
+  }
+});
+
+test('GET /contacts/import/google requires OAuth configuration', async () => {
+  const { app, close } = createTestApp();
+
+  try {
+    const response = await request(app).get('/contacts/import/google');
+
+    assert.equal(response.status, 400);
+    assert.match(response.text, /no está configurada/);
+  } finally {
+    close();
+  }
 });

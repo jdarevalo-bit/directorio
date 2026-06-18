@@ -1,0 +1,10 @@
+Directorio - Carga masiva de contactos
+Fecha: 2026-06-18
+
+Archivos:
+- sql/001_contact_imports.sql
+- GUIA_DESPLIEGUE.md
+- CASOS_PRUEBA.md
+
+Migración versionada equivalente:
+- db/migrations/002_contact_imports.sql

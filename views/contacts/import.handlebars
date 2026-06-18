@@ -1,0 +1,59 @@
+{{#if googleError}}
+  <p role="alert">{{googleError}}</p>
+{{/if}}
+
+<section>
+  <h2>CSV</h2>
+  <form id="csv-import-form" method="POST" action="/contacts/import/csv">
+    <p><label>Archivo CSV: <input id="csv-file" type="file" accept=".csv,text/csv" required></label></p>
+    <input id="csv-content" type="hidden" name="csv">
+    <input id="csv-file-name" type="hidden" name="file_name">
+    <p id="csv-error" role="alert" hidden></p>
+    <p><button type="submit">Importar CSV</button></p>
+  </form>
+</section>
+
+<section>
+  <h2>Google Contacts</h2>
+  {{#if googleConfigured}}
+    <form method="GET" action="/contacts/import/google">
+      <p><button type="submit">Importar desde Google Contacts</button></p>
+    </form>
+  {{else}}
+    <p>Configura Google OAuth2 para habilitar esta opción.</p>
+  {{/if}}
+</section>
+
+<p><a href="/">← Volver</a></p>
+
+<script>
+  const csvForm = document.getElementById('csv-import-form');
+  const csvFile = document.getElementById('csv-file');
+  const csvContent = document.getElementById('csv-content');
+  const csvFileName = document.getElementById('csv-file-name');
+  const csvError = document.getElementById('csv-error');
+
+  csvForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    csvError.hidden = true;
+    csvError.textContent = '';
+
+    const file = csvFile.files[0];
+    if (!file) {
+      csvError.textContent = 'Selecciona un archivo CSV.';
+      csvError.hidden = false;
+      return;
+    }
+
+    const text = await file.text();
+    if (!text.trim()) {
+      csvError.textContent = 'El archivo CSV está vacío.';
+      csvError.hidden = false;
+      return;
+    }
+
+    csvContent.value = text;
+    csvFileName.value = file.name;
+    csvForm.submit();
+  });
+</script>

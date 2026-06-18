@@ -7,6 +7,7 @@ const { migrate } = require('./db/migrate');
 const createContactsRepository = require('./repositories/contactsRepository');
 const createContactsController = require('./controllers/contactsController');
 const createContactsRoutes = require('./routes/contactsRoutes');
+const createGoogleContactsClient = require('./services/googleContactsClient');
 
 function createApp(options = {}) {
   const db = options.db || createConnection(options.dbPath);
@@ -14,7 +15,8 @@ function createApp(options = {}) {
 
   const app = express();
   const contactsRepository = createContactsRepository(db);
-  const contactsController = createContactsController({ contactsRepository });
+  const googleContactsClient = createGoogleContactsClient({ env: options.env || process.env });
+  const contactsController = createContactsController({ contactsRepository, googleContactsClient });
 
   app.engine('handlebars', engine({
     defaultLayout: 'main',
@@ -25,12 +27,15 @@ function createApp(options = {}) {
       formatDate(value) {
         return value ? String(value).slice(0, 10) : '—';
       },
+      eq(left, right) {
+        return left === right;
+      },
     },
   }));
   app.set('view engine', 'handlebars');
   app.set('views', path.join(__dirname, 'views'));
 
-  app.use(express.urlencoded({ extended: false }));
+  app.use(express.urlencoded({ extended: false, limit: '5mb' }));
   app.use('/', createContactsRoutes(contactsController));
 
   app.use((req, res) => {

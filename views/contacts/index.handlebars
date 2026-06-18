@@ -1,17 +1,18 @@
 <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script>
 
-<div style="display:flex; align-items:center; gap:1rem; margin-bottom:1rem;">
+<div style="display:flex; align-items:center; gap:1rem; margin-bottom:1rem; flex-wrap:wrap;">
   <input
     type="search"
     name="q"
-    placeholder="Buscar contacto…"
+    placeholder="Buscar contacto..."
     autocomplete="off"
-    style="flex:1; max-width:400px;"
+    style="flex:1; min-width:220px; max-width:400px;"
     hx-get="/contacts/search"
     hx-trigger="input changed delay:300ms, search"
     hx-target="#contacts-body"
     hx-swap="innerHTML"
   >
+  <a href="/contacts/import">Importar contactos</a>
   <a href="/contacts/new">+ Añadir contacto</a>
 </div>
 
@@ -19,6 +20,8 @@
   <thead>
     <tr>
       <th>Nombre</th>
+      <th>Tipo</th>
+      <th>Identificación</th>
       <th>Teléfono</th>
       <th>Email</th>
       <th>Añadido</th>

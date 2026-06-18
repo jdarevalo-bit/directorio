@@ -1,0 +1,54 @@
+{{#if result.generalErrors}}
+  <section>
+    <h2>Errores generales</h2>
+    <ul>
+      {{#each result.generalErrors}}
+        <li>{{this}}</li>
+      {{/each}}
+    </ul>
+  </section>
+{{/if}}
+
+<table>
+  <tbody>
+    <tr><th>Tipo de importación</th><td>{{result.source}}</td></tr>
+    <tr><th>Archivo</th><td>{{defaultValue result.fileName}}</td></tr>
+    <tr><th>Total procesados</th><td>{{result.totalProcessed}}</td></tr>
+    <tr><th>Total insertados</th><td>{{result.totalInserted}}</td></tr>
+    <tr><th>Total duplicados</th><td>{{result.totalDuplicated}}</td></tr>
+    <tr><th>Total rechazados</th><td>{{result.totalRejected}}</td></tr>
+  </tbody>
+</table>
+
+{{#if result.ignoredHeaders}}
+  <p>Columnas ignoradas: {{#each result.ignoredHeaders}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>
+{{/if}}
+
+{{#if result.details}}
+  <h2>Detalle</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Fila</th>
+        <th>Estado</th>
+        <th>Contacto</th>
+        <th>Motivo</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each result.details}}
+        <tr>
+          <td>{{rowNumber}}</td>
+          <td>{{status}}</td>
+          <td>{{name}}</td>
+          <td>{{reason}}</td>
+        </tr>
+      {{/each}}
+    </tbody>
+  </table>
+{{/if}}
+
+<p>
+  <a href="/contacts/import">Importar más</a> |
+  <a href="/">Volver al directorio</a>
+</p>
